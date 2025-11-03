@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spend Elon Musk's Money</title>
+    <style>
+        :root {
+            --primary-color: #000;
+            --secondary-color: #fff;
+            --accent-color: #28a745;
+            --accent-hover: #218838;
+            --bg-color: #f4f4f4;
+            --item-bg: #fff;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        #balance {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: .25rem;
+            margin-top: 10px;
+        }
+
+        #progress-bar {
+            height: 20px;
+            width: 0%;
+            background-color: var(--accent-color);
+            border-radius: .25rem;
+            transition: width 0.3s ease-in-out;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        #reset-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        #reset-btn:hover {
+            background-color: #c82333;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .item {
+            background: var(--item-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .item h2 {
+            font-size: 1.2em;
+            margin: 0 0 10px 0;
+        }
+
+        .item .price {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        .buy-btn {
+            padding: 10px 15px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            background-color: var(--accent-color);
+            color: var(--secondary-color);
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .buy-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .item-counter {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        #win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            font-size: 2em;
+            text-align: center;
+            z-index: 1000;
+            display: none; /* Hidden by default */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Spend Elon Musk's Money</h1>
+        <p>Remaining Balance:</p>
+        <div id="balance">$250,000,000,000</div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+        <div class="controls">
+            <button id="reset-btn">Reset Game</button>
+        </div>
+    </div>
+
+    <div class="items-grid" id="items-grid">
+        <!-- Items will be injected here by JavaScript -->
+    </div>
+    
+    <div id="win-message">
+        You did it! You spent all of Elon’s money!
+    </div>
+
+    <script>
+        const initialBalance = 250000000000;
+        let balance = initialBalance;
+        const itemsGrid = document.getElementById('items-grid');
+        const balanceDisplay = document.getElementById('balance');
+        const progressBar = document.getElementById('progress-bar');
+        const resetButton = document.getElementById('reset-btn');
+        const winMessage = document.getElementById('win-message');
+        
+        const sfx = new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU2LjQwLjEwMQAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAAAB9f//+a4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+
+        const items = [
+            { id: 'iphone', name: 'iPhone 15 Pro', price: 1000, image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-1inch-naturaltitanium?wid=2560&hei=1440&fmt=p-jpg&qlt=80&.v=1692845699793' },
+            { id: 'tesla', name: 'Tesla Car', price: 60000, image: 'https://static-assets.tesla.com/configurator/compositor?context=design_studio_2&options=$MTS09,$PPSW,$WS10,$IBE00&view=FRONT34&model=ms&size=1920&bkba_opt=2&crop=0,0,0,0&' },
+            { id: 'privateJet', name: 'Private Jet', price: 50000000, image: 'https://www.gulfstream.com/assets/images/aircraft/g700/g700_exterior_005_2000x1125.jpg' },
+            { id: 'spacexRocket', name: 'SpaceX Rocket', price: 90000000, image: 'https://cdn.mos.cms.futurecdn.net/y5bV8g8p55c32WNC9dK7sB.jpg' },
+            { id: 'house', name: 'House', price: 500000, image: 'https://static.rdc.moveaws.com/images/hero/default/2021-11/jpg/hp-hero-desktop-1x.jpg' },
+            { id: 'island', name: 'Island', price: 60000000, image: 'https://privateislandsinc.com/wp-content/uploads/2018/12/homepage-slideshow-3.jpg' },
+            { id: 'footballTeam', name: 'Football Team', price: 1000000000, image: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/scoreboard/dal.png&w=140&h=140&cquality=40' },
+            { id: 'twitterX', name: 'Twitter (X)', price: 44000000000, image: 'https://about.x.com/content/dam/about-x/logo/logo-black.png.twimg.1920.png' },
+            { id: 'starlink', name: 'Starlink Satellite', price: 300000, image: 'https://i.natgeofe.com/n/7e754530-5a82-4c22-950c-35d21b0b7548/01_starlink_explainer_16x9.jpg' },
+            { id: 'robot', name: 'AI Robot', price: 2000000, image: 'https://media.wired.com/photos/637d6860a1d8aad1575a6c11/master/w_2560%2Cc_limit/Tesla-Optimus-Bot-AP22274147029511.jpg' },
+            { id: 'megaYacht', name: 'Mega Yacht', price: 275000000, image: 'https://media.fraseryachts.com/Yacht/The-10-most-expensive-yachts-for-sale-with-Fraser/Yacht-for-sale-115m-Lurssen-AHPO-exterior.jpg' },
+            { id: 'boeing747', name: 'Boeing 747', price: 418000000, image: 'https://www.aerotime.aero/images/lufthansa_boeing_747-8_d-abya_-_frankfurt_airport.jpg' },
+            { id: 'monaLisa', name: 'Mona Lisa', price: 860000000, image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/1200px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg' },
+            { id: 'nflTeam', name: 'NFL Team', price: 7100000000, image: 'https://static.www.nfl.com/image/upload/v1554321393/league/nvfr7BFsmX0WPxfsA7cF.svg' },
+            { id: 'f1Team', name: 'Formula 1 Team', price: 2310000000, image: 'https://media.formula1.com/image/upload/f_auto,c_limit,w_1920,q_auto/f_auto/q_auto/fom-website/2018-redesign-assets/Group%201000000109' },
+            { id: 'submarine', name: 'Nuclear Submarine', price: 3000000000, image: 'https://i.insider.com/584871e4e02ba75e008b7074?width=1136&format=jpeg' },
+            { id: 'burjKhalifa', name: 'Burj Khalifa', price: 1500000000, image: 'https://cdn.britannica.com/35/126935-050-2374B469/Burj-Khalifa-Dubai-United-Arab-Emirates.jpg' },
+            { id: 'aircraftCarrier', name: 'US Aircraft Carrier', price: 13000000000, image: 'https://media.defense.gov/2017/Jul/24/2001782294/-1/-1/0/170722-N-N0101-204.JPG' },
+            { id: 'iss', name: 'International Space Station', price: 150000000000, image: 'https://www.nasa.gov/wp-content/uploads/2023/04/iss069e005532orig.jpg' }
+        ];
+
+        let ownedItems = {};
+
+        function formatMoney(amount) {
+            return '$' + amount.toLocaleString('en-US');
+        }
+
+        function renderItems() {
+            itemsGrid.innerHTML = '';
+            items.forEach(item => {
+                const itemCount = ownedItems[item.id] || 0;
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('item');
+                itemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <h2>${item.name}</h2>
+                    <div class="price">${formatMoney(item.price)}</div>
+                    <button class="buy-btn" data-id="${item.id}">Buy</button>
+                    <div class="item-counter" id="count-${item.id}">Owned: ${itemCount}</div>
+                `;
+                itemsGrid.appendChild(itemElement);
+            });
+            addBuyListeners();
+        }
+
+        function addBuyListeners() {
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const itemId = button.dataset.id;
+                    const item = items.find(i => i.id === itemId);
+                    buyItem(item);
+                    sfx.play();
+                });
+            });
+        }
+        
+        function updateUI() {
+            balanceDisplay.textContent = formatMoney(balance);
+            
+            const spent = initialBalance - balance;
+            const progress = (spent / initialBalance) * 100;
+            progressBar.style.width = progress + '%';
+            
+            items.forEach(item => {
+                const counter = document.getElementById(`count-${item.id}`);
+                if (counter) {
+                    counter.textContent = `Owned: ${ownedItems[item.id] || 0}`;
+                }
+            });
+
+            if (balance <= 0) {
+                winMessage.style.display = 'block';
+            } else {
+                winMessage.style.display = 'none';
+            }
+        }
+
+        function buyItem(item) {
+            if (balance >= item.price) {
+                balance -= item.price;
+                ownedItems[item.id] = (ownedItems[item.id] || 0) + 1;
+                saveProgress();
+                updateUI();
+            } else {
+                alert("You can't afford this!");
+            }
+        }
+
+        function saveProgress() {
+            const gameState = {
+                balance: balance,
+                ownedItems: ownedItems
+            };
+            localStorage.setItem('elonMuskGame', JSON.stringify(gameState));
+        }
+
+        function loadProgress() {
+            const savedState = localStorage.getItem('elonMuskGame');
+            if (savedState) {
+                const gameState = JSON.parse(savedState);
+                balance = gameState.balance;
+                ownedItems = gameState.ownedItems;
+            }
+        }
+        
+        function resetGame() {
+            if (confirm('Are you sure you want to reset the game? All progress will be lost.')) {
+                balance = initialBalance;
+                ownedItems = {};
+                localStorage.removeItem('elonMuskGame');
+                updateUI();
+                renderItems();
+            }
+        }
+
+        resetButton.addEventListener('click', resetGame);
+        
+        // Initial Load
+        loadProgress();
+        renderItems();
+        updateUI();
+
+    </script>
+</body>
+</html>
